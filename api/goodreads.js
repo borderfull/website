@@ -25,7 +25,18 @@ export default async function handler(req, res) {
       redirect: 'follow',
     });
     if (!r.ok) throw new Error(`upstream ${r.status}`);
-    books = parseProfile(await r.text());
+    const page = await r.text();
+    books = parseProfile(page);
+    // Diagnostic: shows what Goodreads actually sent to the server.
+    debug.push({
+      status: r.status,
+      finalUrl: r.url,
+      length: page.length,
+      pageTitle: ((page.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '').trim().slice(0, 120),
+      hasPhrase: /is\s+currently\s+reading/i.test(page),
+      hasBookLink: page.includes('/book/show/'),
+      parsed: books.length,
+    });
     const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
     const urls = [
       `https://www.goodreads.com/review/list/${USER_ID}?shelf=currently-reading&per_page=100&sort=date_added&order=a`,
