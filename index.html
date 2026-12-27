@@ -1844,21 +1844,21 @@ FIELDWORK GALLERY </div>
         </div>
         <span class="w-kind" data-i18n="writings.kind.peer">Peer-reviewed</span>
       </li>
-      <li class="w-row" data-hover="link" data-piece="Toward the Dust">
+      <li class="w-row" data-piece="Toward the Dust">
         <span class="w-year">2026</span>
         <div class="w-body">
-          <h3 class="w-title"><a href="https://princetomar.com" target="_blank" rel="noopener">“Toward the Dust”: <span class="it">Border Crossing and the State of Infrastructure at the India-Nepal Border</span></a></h3>
+          <h3 class="w-title">“Toward the Dust”: <span class="it">Border Crossing and the State of Infrastructure at the India-Nepal Border</span></h3>
           <p class="w-desc"><span class="w-venue">Asian Geographer</span></p>
         </div>
-        <span class="w-kind" data-i18n="writings.kind.peer">Peer-reviewed</span>
+        <span class="w-kind" data-i18n="writings.underreview">Under review</span>
       </li>
-      <li class="w-row" data-hover="link" data-piece="Negotiating Remoteness">
+      <li class="w-row" data-piece="Negotiating Remoteness">
         <span class="w-year">2026</span>
         <div class="w-body">
-          <h3 class="w-title"><a href="https://princetomar.com" target="_blank" rel="noopener">Negotiating Remoteness: <span class="it">Heterotopic Roads and Border Tourism in Ladakh, India</span></a></h3>
+          <h3 class="w-title">Negotiating Remoteness: <span class="it">Heterotopic Roads and Border Tourism in Ladakh, India</span></h3>
           <p class="w-desc"><span class="w-venue">Journal of Tourism and Cultural Change</span></p>
         </div>
-        <span class="w-kind" data-i18n="writings.kind.peer">Peer-reviewed</span>
+        <span class="w-kind" data-i18n="writings.underreview">Under review</span>
       </li>
       <li class="w-row" data-hover="link" data-piece="Review of Pyre">
         <span class="w-year">2025</span>
@@ -2328,8 +2328,8 @@ EPILOGUE</div>
 
 <!-- Goodreads sync (currently-reading shelf) -->
 <!--
-  Hydrates the "On the desk / books" column from /api/goodreads (a Vercel
-  serverless function that proxies + caches the Goodreads RSS feed for 24h).
+  Hydrates the "On the desk / books" column from /api/hardcover (a serverless
+  function that keeps the Hardcover token private and caches for 1h).
   If the fetch fails (e.g. opened as a static file, or before Vercel deploy),
   the existing static items remain untouched as a graceful fallback.
 -->
@@ -2347,7 +2347,7 @@ EPILOGUE</div>
   });
 
   // 1. Returning visitors: show the last live list instantly (saved in this browser).
-  var KEY = 'gr-books-v1', shown = '';
+  var KEY = 'hc-books-v1', shown = '';
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && Array.isArray(saved.books) && saved.books.length && Date.now() - saved.at < 30 * 864e5) {
@@ -2357,7 +2357,7 @@ EPILOGUE</div>
   } catch (e) {}
 
   // 2. Fetch the live shelf straight away (no longer waits for every photo to load).
-  fetch('/api/goodreads')
+  fetch('/api/hardcover')
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data || !Array.isArray(data.books) || data.books.length === 0) return;
@@ -2380,7 +2380,7 @@ EPILOGUE</div>
       var item = document.createElement('div');
       item.className = 'epi-item';
 
-      // Title (italic), optionally wrapped in a link to the Goodreads page.
+      // Title (italic), optionally wrapped in a link to the book page.
       var t = document.createElement('div');
       t.className = 't';
       var titleEl;
